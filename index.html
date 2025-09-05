@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Happy Teacher's Day 🎉</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #ffecd2, #fcb69f);
+      margin: 0;
+      padding: 0;
+    }
+    h1 {
+      margin-top: 50px;
+      font-size: 3em;
+      color: #333;
+    }
+    #cake {
+      margin: 40px auto;
+      width: 200px;
+      height: 250px;
+      background: pink;
+      border-radius: 10px;
+      position: relative;
+    }
+    .candle {
+      width: 20px;
+      height: 60px;
+      background: yellow;
+      position: absolute;
+      top: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .flame {
+      width: 20px;
+      height: 30px;
+      background: orange;
+      border-radius: 50%;
+      position: absolute;
+      top: -30px;
+      left: 0;
+      animation: flicker 0.5s infinite alternate;
+    }
+    @keyframes flicker {
+      from { transform: scale(1); opacity: 1; }
+      to { transform: scale(1.2); opacity: 0.6; }
+    }
+    #msg {
+      font-size: 1.5em;
+      margin-top: 20px;
+      color: #444;
+    }
+    footer {
+      margin-top: 50px;
+      font-size: 1.2em;
+      color: #222;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎂 Happy Teacher's Day 🎂</h1>
+  <div id="cake">
+    <div class="candle">
+      <div class="flame" id="flame"></div>
+    </div>
+  </div>
+  <p id="msg">Blow into your mic to put out the candle 🔥</p>
+
+  <footer>By Dibankar Das</footer>
+
+  <script>
+    // Microphone + blowing detect
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+      const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const analyser = audioContext.createAnalyser();
+      const source = audioContext.createMediaStreamSource(stream);
+      source.connect(analyser);
+      const dataArray = new Uint8Array(analyser.fftSize);
+
+      function detectBlow() {
+        analyser.getByteTimeDomainData(dataArray);
+        let sum = 0;
+        for (let i = 0; i < dataArray.length; i++) {
+          sum += Math.abs(dataArray[i] - 128);
+        }
+        const volume = sum / dataArray.length;
+        if (volume > 20) { // Blow detected
+          document.getElementById("flame").style.display = "none";
+          document.getElementById("msg").innerText = "🎉 Candle Blown Out! Happy Teacher's Day 🎉";
+        }
+        requestAnimationFrame(detectBlow);
+      }
+      detectBlow();
+    });
+  </script>
+</body>
+</html>
